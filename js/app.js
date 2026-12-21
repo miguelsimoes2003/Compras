@@ -487,7 +487,6 @@ $('homeMenu').onclick = async () => {
     [t('openLink'), pasteLinkPanel],
     [t('exportBackup'), exportBackup],
     [t('importBackup'), () => $('backupFile').click()],
-    [t('language'), languagePanel],
     !isInstalled && [t('install'), installPanel],
   ]);
   const menu = $('panel').querySelector('.menu');
@@ -496,14 +495,11 @@ $('homeMenu').onclick = async () => {
     if (cache && menu.isConnected) $('panel').append(el('p', { className: 'version', textContent: t('version', cache.slice(CACHE_PREFIX.length)) }));
   } catch {}
 };
-function languagePanel() {
-  const choices = Object.entries(STRINGS).map(([code, strings]) => {
-    const choice = button('', strings.languageName, () => { setLanguage(code); render(); closePanel(); });
-    choice.lang = strings.locale; choice.setAttribute('aria-pressed', code === language);
-    return choice;
-  });
-  openPanel(t('language'), el('div', { className: 'segmented' }, ...choices), closeButton());
-}
+/* Moves on to the next language in STRINGS */
+$('languageButton').onclick = () => {
+  const codes = Object.keys(STRINGS);
+  setLanguage(codes[(codes.indexOf(language) + 1) % codes.length]); render();
+};
 let installPrompt = null;
 addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; });
 function installPanel() {

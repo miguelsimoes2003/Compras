@@ -13,7 +13,7 @@ Lista de compras para telemóvel que soma o que já está no carrinho e mostra q
 - Sugestão do último preço de cada produto
 - Partilha de listas por link e cópia de segurança em JSON
 - Ajuda com imagens, no botão **?**
-- Em português, com opção para inglês no menu **⋮**
+- Em português, com um botão **PT/EN** para mudar para inglês
 - Funciona sem rede e instala-se no ecrã principal
 
 Não há registo nem servidor: os dados ficam no telemóvel de cada pessoa (localStorage).
@@ -43,7 +43,7 @@ docs/                  imagem deste README
 ## Publicar uma versão nova
 
 1. Alterar os ficheiros.
-2. Em `sw.js`, mudar `VERSION` (por exemplo, `1.2.0` para `1.2.1`). Sem isto, os telemóveis ficam na versão antiga.
+2. Em `sw.js`, mudar `VERSION` (por exemplo, `1.2.1` para `1.2.2`). Sem isto, os telemóveis ficam na versão antiga.
 3. Se houver ficheiros novos, juntá-los a `FILES` ou `EXTRA`, em `sw.js`.
 4. Fazer commit para `main`. O GitHub Pages publica sozinho.
 

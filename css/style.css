@@ -29,6 +29,7 @@ svg.stroke{fill:none!important;stroke:currentColor;stroke-width:3;stroke-linecap
 #progress{display:block;height:14px;border-radius:7px;background:#0005;margin-top:8px;overflow:hidden}
 #progress i{display:block;height:100%;width:0;background:var(--tag);border-radius:7px;transition:width .3s}
 #estimate{display:block;font-size:16px;margin-top:6px;color:#f0e2f4}
+#languageButton span{font-size:16px;font-weight:700;line-height:1;border:2px solid;border-radius:7px;padding:4px 5px}
 .goal-reached{background:var(--done)}
 /* Keyboard open: compact header, with the total always visible */
 .keyboard-open #shop .header-bar,.keyboard-open #estimate{display:none}.keyboard-open #total{font-size:38px}.keyboard-open #summary{padding-top:8px}.keyboard-open #progress{height:8px;margin-top:4px}

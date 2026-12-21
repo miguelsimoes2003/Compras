@@ -5,7 +5,8 @@ const DEFAULT_LANGUAGE = 'pt';
 
 const STRINGS = {
   pt: {
-    languageName: 'Português',
+    languageCode: 'PT',
+    languageLabel: 'Idioma: português. Tocar para mudar',
     locale: 'pt-PT',
     decimal: ',',
     money: amount => `${amount}\u00a0€`,
@@ -124,7 +125,6 @@ const STRINGS = {
     importText: n => `Vão ser juntas ${n} ${n === 1 ? 'lista' : 'listas'}. As que já tens ficam como estão.`,
     import: 'Importar',
     imported: n => `${n} ${n === 1 ? 'lista importada' : 'listas importadas'}`,
-    language: 'Idioma / Language',
     install: 'Pôr a app no ecrã principal',
     installTitle: 'Pôr no ecrã principal',
     installIphone: 'No Safari, toca em Partilhar (o quadrado com a seta) e escolhe “Adicionar ao ecrã principal”.',
@@ -147,7 +147,8 @@ const STRINGS = {
   },
 
   en: {
-    languageName: 'English',
+    languageCode: 'EN',
+    languageLabel: 'Language: English. Tap to change',
     locale: 'en-GB',
     decimal: '.',
     money: amount => `€${amount}`,
@@ -266,7 +267,6 @@ const STRINGS = {
     importText: n => `${n} ${n === 1 ? 'list' : 'lists'} will be added. The ones you have stay as they are.`,
     import: 'Import',
     imported: n => `${n} ${n === 1 ? 'list' : 'lists'} imported`,
-    language: 'Language / Idioma',
     install: 'Put the app on the Home Screen',
     installTitle: 'Put on the Home Screen',
     installIphone: 'In Safari, tap Share (the square with the arrow) and choose “Add to Home Screen”.',
