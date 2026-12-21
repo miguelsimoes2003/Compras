@@ -19,10 +19,10 @@
 
   <!-- Ecrã 1: as listas -->
   <section id="home" class="screen" hidden>
-    <header class="top"><div class="bar"><h1>As minhas listas</h1><button class="ico" id="homeMenu" aria-label="Mais opções"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="19" r="2.4"/></svg></button></div></header>
+    <header class="top"><div class="bar"><h1>As minhas listas</h1><button class="ico" data-help aria-label="Ajuda: como usar a app"><svg viewBox="0 0 24 24" class="st"><circle cx="12" cy="12" r="10" stroke-width="2.2"/><path stroke-width="2.4" d="M9.2 9.3a2.9 2.9 0 115 2.1c-1.1 1-2.2 1.5-2.2 2.9M12 17.6h.01"/></svg></button><button class="ico" id="homeMenu" aria-label="Mais opções"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="19" r="2.4"/></svg></button></div></header>
     <main>
       <p class="warn" data-warn hidden></p>
-      <div id="noLists" class="empty"><strong>Ainda não há listas</strong><p>Cria a primeira, junta os produtos em casa e, na loja, toca em cada um ao pô-lo no carrinho. O total soma sozinho.</p></div>
+      <div id="noLists" class="empty"><strong>Ainda não há listas</strong><p>Cria a primeira, junta os produtos em casa e, na loja, toca em cada um ao pô-lo no carrinho. O total soma sozinho.</p><button class="alt" data-help>Ver como funciona</button></div>
       <ul id="lists"></ul>
     </main>
     <footer><button class="go" id="newList">Nova lista</button></footer>
@@ -31,7 +31,7 @@
   <!-- Ecrã 2: uma lista -->
   <section id="shop" class="screen" hidden>
     <header class="top" id="head">
-      <div class="bar"><button class="ico" id="back" aria-label="Voltar às listas"><svg viewBox="0 0 24 24" class="st"><path d="M15 4l-8 8 8 8"/></svg></button><h1 id="lname"></h1><button class="ico" id="listMenu" aria-label="Opções da lista"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="19" r="2.4"/></svg></button></div>
+      <div class="bar"><button class="ico" id="back" aria-label="Voltar às listas"><svg viewBox="0 0 24 24" class="st"><path d="M15 4l-8 8 8 8"/></svg></button><h1 id="lname"></h1><button class="ico" data-help aria-label="Ajuda: como usar a app"><svg viewBox="0 0 24 24" class="st"><circle cx="12" cy="12" r="10" stroke-width="2.2"/><path stroke-width="2.4" d="M9.2 9.3a2.9 2.9 0 115 2.1c-1.1 1-2.2 1.5-2.2 2.9M12 17.6h.01"/></svg></button><button class="ico" id="listMenu" aria-label="Opções da lista"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="19" r="2.4"/></svg></button></div>
       <button id="money" aria-label="Mudar o valor objetivo">
         <span class="sum"><span id="total" class="num"></span><span id="left"></span></span>
         <span id="prog"><i></i></span>

@@ -1,10 +1,12 @@
 /* Muda este número em CADA publicação. É isto que faz os telemóveis receberem a versão nova. */
-const VERSION = '1.0.2';
+const VERSION = '1.1.0';
 const CACHE = 'compras-' + VERSION;
 const FILES = ['./', 'index.html', 'css/style.css', 'js/app.js', 'manifest.webmanifest'];
 /* Se faltar algum destes, a app continua a funcionar sem rede */
 const EXTRA = ['icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
-  'fonts/barlow-latin-500-normal.woff2', 'fonts/barlow-latin-700-normal.woff2', 'fonts/barlow-condensed-latin-700-normal.woff2'];
+  'fonts/barlow-latin-500-normal.woff2', 'fonts/barlow-latin-700-normal.woff2', 'fonts/barlow-condensed-latin-700-normal.woff2',
+  'ajuda/1-criar.webp', 'ajuda/2-juntar.webp', 'ajuda/3-marcar.webp', 'ajuda/4-preco.webp',
+  'ajuda/5-total.webp', 'ajuda/6-editar.webp', 'ajuda/7-nova.webp', 'ajuda/8-menu.webp'];
 const fresh = f => new Request(f, { cache: 'reload' });
 
 self.addEventListener('install', e => e.waitUntil((async () => {

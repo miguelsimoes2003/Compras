@@ -18,7 +18,7 @@ main :focus-visible,footer :focus-visible,#panel :focus-visible{outline-color:#a
 .screen>main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 16px}
 .top{flex:none;background:var(--plum);color:#fff;padding:env(safe-area-inset-top) 0 0;transition:background .3s}
 .bar{display:flex;align-items:center;min-height:52px}
-h1{flex:1;margin:0;font-size:20px;font-weight:700;line-height:1.15;padding-left:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h1{flex:1;margin:0;font-size:20px;font-weight:700;line-height:1.15;padding-left:16px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
 #shop h1{padding-left:0}
 .ico{flex:none;width:52px;height:52px;display:grid;place-items:center}.ico svg{width:26px;height:26px;fill:currentColor}
 svg.st{fill:none!important;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -77,6 +77,13 @@ input::placeholder{color:var(--soft);opacity:1}
 #panel .foot{position:sticky;bottom:0;background:var(--card);padding-top:4px}
 .pair{display:flex;gap:8px}.pair .alt,.stack .alt{margin-top:8px}
 .del{color:var(--bad)}
+/* Ajuda */
+#panel .help+.foot{--b:calc(12px + env(safe-area-inset-bottom));bottom:calc(-1*var(--b));margin-bottom:calc(-1*var(--b));padding:8px 0 var(--b)}
+.help{list-style:none;margin:0;padding:0}.help li{display:block;padding:14px 0 18px}
+.help h4{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:20px;line-height:1.2}
+.help h4 b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--tag);color:#24122b;display:grid;place-items:center}
+#panel .help p{margin:0 0 10px;color:var(--ink)}
+.help img{display:block;width:100%;max-width:360px;height:auto;margin:auto;border:2px solid var(--line);border-radius:12px;background:#fff}
 .menu button{display:block;width:100%;text-align:left;border-bottom:1px solid var(--line);min-height:56px;font-size:19px;padding:6px 2px}
 .menu button:last-child{border:0}
 #toast{position:absolute;z-index:6;left:10px;right:10px;bottom:calc(var(--foot,80px) + 10px);display:flex;align-items:center;justify-content:space-between;gap:8px;background:#24122b;color:#fff;border:1px solid #8c7596;border-radius:12px;padding:3px 6px 3px 16px;min-height:54px}

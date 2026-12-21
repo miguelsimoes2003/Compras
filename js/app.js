@@ -373,6 +373,25 @@ function installPanel() {
   panel('Pôr no ecrã principal', h('p', { textContent: isApple ? 'No Safari, toca em Partilhar (o quadrado com a seta) e escolhe “Adicionar ao ecrã principal”.' : 'No Chrome, toca no menu ⋮ e escolhe “Adicionar ao ecrã principal” ou “Instalar app”.' }), cancel('Fechar'));
 }
 
+/* ---------- Ajuda, com imagens da própria app (pasta ajuda/) ---------- */
+const HELP = [
+  ['1-criar', 'Criar a lista', 'Toca em “Nova lista”. Escolhe quanto queres gastar para ganhar os vales: 100 €, 120 € ou outro valor.', 'Painel para criar uma lista, com os botões 100 € e 120 €'],
+  ['2-juntar', 'Juntar os produtos', 'Escreve em baixo e toca em “Juntar à lista”. Se quiseres mais do que um, põe o número antes: “6 leite”. O preço pode ficar para a loja.', 'Produto escrito em baixo e botão Juntar à lista'],
+  ['3-marcar', 'Na loja, tocar no produto', 'Quando puseres um produto no carrinho, toca nele. Fica riscado e o preço soma sozinho. Enganaste-te? Toca outra vez.', 'Lista com o círculo de um produto destacado'],
+  ['4-preco', 'Escrever o preço', 'Se o produto ainda não tiver preço, a app pergunta. Escreve o que está na prateleira e toca em “Pôr no carrinho”. Para fruta ou carne, escolhe “A peso (kg)”.', 'Painel a pedir o preço de um produto'],
+  ['5-total', 'Ver quanto falta', 'O número grande é o que já está no carrinho. Por baixo vês quanto falta. Quando chegares lá, esta zona fica verde.', 'Total no carrinho e valor que falta, no topo do ecrã'],
+  ['6-editar', 'Mudar ou apagar', 'Toca no lápis para mudar a quantidade, o preço ou o nome, ou para apagar o produto.', 'Lápis ao lado de um produto, destacado'],
+  ['7-nova', 'Na próxima vez', 'Toca em “Nova compra”, no fundo da lista. Fica tudo por apanhar outra vez e os preços ficam guardados.', 'Botão Nova compra no fundo da lista'],
+  ['8-menu', 'Mais opções', 'Nos três pontinhos podes enviar a lista por WhatsApp, mudar o valor, fazer uma cópia ou apagar a lista.', 'Menu da lista aberto'],
+];
+/* altura de cada imagem (720 px de largura), para o texto não saltar enquanto carregam */ const HELP_H = {'1-criar': 754, '2-juntar': 258, '3-marcar': 1140, '5-total': 410, '4-preco': 596, '6-editar': 500, '7-nova': 478, '8-menu': 1162};
+function helpPanel() {
+  panel('Como usar a app', h('ol', { className: 'help' }, ...HELP.map(([f, t, d, alt], i) =>
+    h('li', {}, h('h4', {}, h('b', { textContent: i + 1 }), t), h('p', { textContent: d }), h('img', { src: `ajuda/${f}.webp`, alt, width: 720, height: HELP_H[f] })))),
+    h('div', { className: 'foot' }, btn('go', 'Fechar', closePanel)));
+}
+document.querySelectorAll('[data-help]').forEach(b => b.onclick = helpPanel);
+
 /* ---------- Arranque ---------- */
 addEventListener('storage', e => { if (e.key === KEY && !panelOpen()) { const c = S.cur; S = load(); S.cur = S.lists.some(l => l.id === c) ? c : null; render(); } });
 if (!cur()) S.cur = null;
