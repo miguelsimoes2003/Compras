@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Compras</title>
+<meta name="description" content="Lista de compras que soma o que já está no carrinho.">
+<meta name="theme-color" content="#4b1858">
+<meta name="apple-mobile-web-app-title" content="Compras">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- Ecrã 1: as listas -->
+  <section id="home" class="screen" hidden>
+    <header class="top"><div class="bar"><h1>As minhas listas</h1><button class="ico" id="homeMenu" aria-label="Mais opções"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="19" r="2.4"/></svg></button></div></header>
+    <main>
+      <p class="warn" data-warn hidden></p>
+      <div id="noLists" class="empty"><strong>Ainda não há listas</strong><p>Cria a primeira, junta os produtos em casa e, na loja, toca em cada um ao pô-lo no carrinho. O total soma sozinho.</p></div>
+      <ul id="lists"></ul>
+    </main>
+    <footer><button class="go" id="newList">Nova lista</button></footer>
+  </section>
+
+  <!-- Ecrã 2: uma lista -->
+  <section id="shop" class="screen" hidden>
+    <header class="top" id="head">
+      <div class="bar"><button class="ico" id="back" aria-label="Voltar às listas"><svg viewBox="0 0 24 24" class="st"><path d="M15 4l-8 8 8 8"/></svg></button><h1 id="lname"></h1><button class="ico" id="listMenu" aria-label="Opções da lista"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="19" r="2.4"/></svg></button></div>
+      <button id="money" aria-label="Mudar o valor objetivo">
+        <span class="sum"><span id="total" class="num"></span><span id="left"></span></span>
+        <span id="prog"><i></i></span>
+        <span id="est"></span>
+      </button>
+      <span id="live" class="sr" aria-live="polite"></span>
+    </header>
+    <main id="body">
+      <p class="warn" data-warn hidden></p>
+      <div id="noItems" class="empty"><strong>Lista vazia</strong><p>Escreve um produto em baixo. Podes pôr logo a quantidade: “6 leite” ou “1,5 kg laranjas”.</p></div>
+      <div id="s0"><h2 id="h0"></h2><ul id="l0"></ul></div>
+      <div id="s1"><h2 id="h1"></h2><ul id="l1"></ul><button class="alt" id="again">Nova compra (desmarcar tudo)</button></div>
+    </main>
+    <footer>
+      <div id="sug"></div>
+      <form id="addf" autocomplete="off">
+        <input id="add" aria-label="Juntar produto" placeholder="Juntar produto" enterkeyhint="done" autocapitalize="sentences">
+        <div id="addb"><button type="submit" class="go">Juntar à lista</button><button type="button" class="yel" id="addc">Já no carrinho</button></div>
+      </form>
+    </footer>
+  </section>
+
+  <!-- Painel usado para produto, objetivo, menus e confirmações -->
+  <div id="veil" hidden><div id="panel" role="dialog" aria-modal="true" aria-labelledby="ptitle"></div></div>
+  <div id="toast" role="status" hidden><span></span><button></button></div>
+</div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script src="app.js"></script>
+</body>
+</html>
