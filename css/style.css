@@ -1,6 +1,6 @@
-@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(barlow-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(barlow-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(../fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(../fonts/barlow-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(../fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
 :root{color-scheme:light dark;--bg:#fff;--ink:#24122b;--soft:#5f4b68;--line:#e2d8e6;--field:#f4eef6;--card:#fff;--plum:#4b1858;--plum2:#6b2c7b;--tag:#ffd426;--ok:#4b1858;--okink:#fff;--bad:#a81c17;--done:#0a6335}
 @media (prefers-color-scheme:dark){:root{--bg:#170f1a;--ink:#f5edf7;--soft:#c3b2ca;--line:#3b2c41;--field:#32233b;--card:#241829;--ok:#ffd426;--okink:#24122b;--bad:#ff9b90}}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}

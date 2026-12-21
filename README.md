@@ -1,18 +1,50 @@
 # Compras
 
-Lista de compras para telemóvel que soma o que já está no carrinho. HTML, CSS e JavaScript simples, sem build nem servidor. Os dados ficam no telemóvel (localStorage).
+Lista de compras para telemóvel que soma o que já está no carrinho e mostra quanto falta para um valor objetivo. Um toque marca o produto e junta-o ao total.
+
+**Abrir a app:** https://miguelsimoes2003.github.io/Compras/
+
+<img src="docs/ecra.png" width="300" alt="Ecrã de uma lista, com o total no topo e os produtos por baixo">
+
+## O que faz
+
+- Várias listas, cada uma com o seu valor objetivo
+- Produtos à unidade ou a peso, com o preço opcional até chegar à loja
+- Sugestão do último preço de cada produto
+- Partilha de listas por link e cópia de segurança em JSON
+- Funciona sem rede e instala-se no ecrã principal
+
+Não há registo nem servidor: os dados ficam no telemóvel de cada pessoa (localStorage).
+
+## Instalar
+
+- **Android (Chrome):** abrir o link, ⋮ → Adicionar ao ecrã principal → Instalar
+- **iPhone (Safari):** abrir o link, Partilhar → Adicionar ao ecrã principal
+
+## Ficheiros
+
+```
+index.html             estrutura da página
+css/style.css          aspeto
+js/app.js              lógica, dados e cálculos (em cêntimos inteiros)
+sw.js                  funcionamento sem rede e número da versão
+manifest.webmanifest   dados de instalação
+icons/                 ícones da app
+fonts/                 letra Barlow (licença SIL OFL em OFL.txt)
+docs/                  imagem deste README
+```
+
+`index.html`, `sw.js` e `manifest.webmanifest` têm de ficar na raiz.
 
 ## Publicar uma versão nova
 
-1. Altera os ficheiros.
-2. Em `sw.js`, muda `VERSION` (por exemplo, `1.0.0` para `1.0.1`). Sem isto, os telemóveis ficam na versão antiga.
-3. Se criaste ficheiros novos, junta-os à lista `FILES` no mesmo ficheiro.
-4. Faz commit para `main`.
+1. Alterar os ficheiros.
+2. Em `sw.js`, mudar `VERSION` (por exemplo, `1.0.2` para `1.0.3`). Sem isto, os telemóveis ficam na versão antiga.
+3. Se houver ficheiros novos, juntá-los a `FILES` ou `EXTRA`, em `sw.js`.
+4. Fazer commit para `main`. O GitHub Pages publica sozinho.
 
-Quem tiver a app aberta com rede vê o aviso "Há uma versão nova da app".
+Quem abrir a app com rede vê o aviso "Há uma versão nova da app".
 
 ## Experimentar no computador
 
-`python3 -m http.server` nesta pasta e abrir http://localhost:8000.
-
-Letra: Barlow, licença SIL OFL (`OFL.txt`).
+Correr `python3 -m http.server` nesta pasta e abrir http://localhost:8000.
