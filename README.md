@@ -15,4 +15,4 @@ Quem tiver a app aberta com rede vê o aviso "Há uma versão nova da app".
 
 `python3 -m http.server` nesta pasta e abrir http://localhost:8000.
 
-Letra: Barlow, licença SIL OFL (`fonts/OFL.txt`).
+Letra: Barlow, licença SIL OFL (`OFL.txt`).

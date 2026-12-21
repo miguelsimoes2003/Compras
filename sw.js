@@ -1,12 +1,17 @@
 /* Muda este número em CADA publicação. É isto que faz os telemóveis receberem a versão nova. */
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const CACHE = 'compras-' + VERSION;
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
-  'fonts/barlow-latin-500-normal.woff2', 'fonts/barlow-latin-700-normal.woff2', 'fonts/barlow-condensed-latin-700-normal.woff2'];
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest'];
+/* Se faltar algum destes, a app continua a funcionar sem rede */
+const EXTRA = ['icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png',
+  'barlow-latin-500-normal.woff2', 'barlow-latin-700-normal.woff2', 'barlow-condensed-latin-700-normal.woff2'];
+const fresh = f => new Request(f, { cache: 'reload' });
 
-self.addEventListener('install', e => e.waitUntil(
-  caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))));
+self.addEventListener('install', e => e.waitUntil((async () => {
+  const c = await caches.open(CACHE);
+  await c.addAll(FILES.map(fresh));
+  await Promise.allSettled(EXTRA.map(f => c.add(fresh(f))));
+})()));
 
 self.addEventListener('message', e => { if (e.data === 'atualizar') self.skipWaiting(); });
 
