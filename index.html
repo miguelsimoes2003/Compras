@@ -15,50 +15,61 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<!-- Texts come from js/i18n.js through the data-i18n attributes -->
 <div id="app">
 
-  <!-- Ecrã 1: as listas -->
+  <!-- Screen 1: all lists -->
   <section id="home" class="screen" hidden>
-    <header class="top"><div class="bar"><h1>As minhas listas</h1><button class="ico" data-help aria-label="Ajuda: como usar a app"><svg viewBox="0 0 24 24" class="st"><circle cx="12" cy="12" r="10" stroke-width="2.2"/><path stroke-width="2.4" d="M9.2 9.3a2.9 2.9 0 115 2.1c-1.1 1-2.2 1.5-2.2 2.9M12 17.6h.01"/></svg></button><button class="ico" id="homeMenu" aria-label="Mais opções"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="19" r="2.4"/></svg></button></div></header>
+    <header class="app-header"><div class="header-bar">
+      <h1 data-i18n="myLists"></h1>
+      <button class="icon-button" data-help data-i18n-label="helpLabel"><svg viewBox="0 0 24 24" class="stroke"><circle cx="12" cy="12" r="10" stroke-width="2.2"/><path stroke-width="2.4" d="M9.2 9.3a2.9 2.9 0 115 2.1c-1.1 1-2.2 1.5-2.2 2.9M12 17.6h.01"/></svg></button>
+      <button class="icon-button" id="homeMenu" data-i18n-label="moreOptions"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="19" r="2.4"/></svg></button>
+    </div></header>
     <main>
-      <p class="warn" data-warn hidden></p>
-      <div id="noLists" class="empty"><strong>Ainda não há listas</strong><p>Cria a primeira, junta os produtos em casa e, na loja, toca em cada um ao pô-lo no carrinho. O total soma sozinho.</p><button class="alt" data-help>Ver como funciona</button></div>
+      <p class="warning" data-i18n="storageWarning" hidden></p>
+      <div id="noLists" class="empty"><strong data-i18n="noListsTitle"></strong><p data-i18n="noListsText"></p><button class="secondary" data-help data-i18n="seeHow"></button></div>
       <ul id="lists"></ul>
     </main>
-    <footer><button class="go" id="newList">Nova lista</button></footer>
+    <footer><button class="primary" id="newList" data-i18n="newList"></button></footer>
   </section>
 
-  <!-- Ecrã 2: uma lista -->
+  <!-- Screen 2: one list -->
   <section id="shop" class="screen" hidden>
-    <header class="top" id="head">
-      <div class="bar"><button class="ico" id="back" aria-label="Voltar às listas"><svg viewBox="0 0 24 24" class="st"><path d="M15 4l-8 8 8 8"/></svg></button><h1 id="lname"></h1><button class="ico" data-help aria-label="Ajuda: como usar a app"><svg viewBox="0 0 24 24" class="st"><circle cx="12" cy="12" r="10" stroke-width="2.2"/><path stroke-width="2.4" d="M9.2 9.3a2.9 2.9 0 115 2.1c-1.1 1-2.2 1.5-2.2 2.9M12 17.6h.01"/></svg></button><button class="ico" id="listMenu" aria-label="Opções da lista"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="19" r="2.4"/></svg></button></div>
-      <button id="money" aria-label="Mudar o valor objetivo">
-        <span class="sum"><span id="total" class="num"></span><span id="left"></span></span>
-        <span id="prog"><i></i></span>
-        <span id="est"></span>
+    <header class="app-header" id="shopHeader">
+      <div class="header-bar">
+        <button class="icon-button" id="back" data-i18n-label="backToLists"><svg viewBox="0 0 24 24" class="stroke"><path d="M15 4l-8 8 8 8"/></svg></button>
+        <h1 id="listName"></h1>
+        <button class="icon-button" data-help data-i18n-label="helpLabel"><svg viewBox="0 0 24 24" class="stroke"><circle cx="12" cy="12" r="10" stroke-width="2.2"/><path stroke-width="2.4" d="M9.2 9.3a2.9 2.9 0 115 2.1c-1.1 1-2.2 1.5-2.2 2.9M12 17.6h.01"/></svg></button>
+        <button class="icon-button" id="listMenu" data-i18n-label="listOptions"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="19" r="2.4"/></svg></button>
+      </div>
+      <button id="summary" data-i18n-label="changeGoalLabel">
+        <span class="summary-row"><span id="total" class="number"></span><span id="remaining"></span></span>
+        <span id="progress"><i></i></span>
+        <span id="estimate"></span>
       </button>
-      <span id="live" class="sr" aria-live="polite"></span>
+      <span id="liveRegion" class="sr-only" aria-live="polite"></span>
     </header>
-    <main id="body">
-      <p class="warn" data-warn hidden></p>
-      <div id="noItems" class="empty"><strong>Lista vazia</strong><p>Escreve um produto em baixo. Podes pôr logo a quantidade: “6 leite” ou “1,5 kg laranjas”.</p></div>
-      <div id="s0"><h2 id="h0"></h2><ul id="l0"></ul></div>
-      <div id="s1"><h2 id="h1"></h2><ul id="l1"></ul><button class="alt" id="again">Nova compra (desmarcar tudo)</button></div>
+    <main id="shopBody">
+      <p class="warning" data-i18n="storageWarning" hidden></p>
+      <div id="noItems" class="empty"><strong data-i18n="emptyListTitle"></strong><p data-i18n="emptyListText"></p></div>
+      <div id="pendingSection"><h2 id="pendingHeading"></h2><ul id="pendingItems"></ul></div>
+      <div id="cartSection"><h2 id="cartHeading"></h2><ul id="cartItems"></ul><button class="secondary" id="newTrip" data-i18n="newTrip"></button></div>
     </main>
     <footer>
-      <div id="sug"></div>
-      <form id="addf" autocomplete="off">
-        <input id="add" aria-label="Juntar produto" placeholder="Juntar produto" enterkeyhint="done" autocapitalize="sentences">
-        <div id="addb"><button type="submit" class="go">Juntar à lista</button><button type="button" class="yel" id="addc">Já no carrinho</button></div>
+      <div id="suggestions"></div>
+      <form id="addForm" autocomplete="off">
+        <input id="addInput" data-i18n-label="addProduct" data-i18n-placeholder="addProduct" enterkeyhint="done" autocapitalize="sentences">
+        <div id="addButtons"><button type="submit" class="primary" data-i18n="addToList"></button><button type="button" class="accent" id="addToCart" data-i18n="alreadyInCart"></button></div>
       </form>
     </footer>
   </section>
 
-  <!-- Painel usado para produto, objetivo, menus e confirmações -->
-  <div id="veil" hidden><div id="panel" role="dialog" aria-modal="true" aria-labelledby="ptitle"></div></div>
+  <!-- Panel shared by products, target amount, menus, help and confirmations -->
+  <div id="overlay" hidden><div id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle"></div></div>
   <div id="toast" role="status" hidden><span></span><button></button></div>
 </div>
-<input type="file" id="file" accept=".json,application/json" hidden>
+<input type="file" id="backupFile" accept=".json,application/json" hidden>
+<script src="js/i18n.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

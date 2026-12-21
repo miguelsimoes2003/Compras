@@ -4,7 +4,7 @@ Lista de compras para telemóvel que soma o que já está no carrinho e mostra q
 
 **Abrir a app:** https://miguelsimoes2003.github.io/Compras/
 
-<img src="docs/ecra.png" width="300" alt="Ecrã de uma lista, com o total no topo e os produtos por baixo">
+<img src="docs/screenshot.png" width="300" alt="Ecrã de uma lista, com o total no topo e os produtos por baixo">
 
 ## O que faz
 
@@ -13,6 +13,7 @@ Lista de compras para telemóvel que soma o que já está no carrinho e mostra q
 - Sugestão do último preço de cada produto
 - Partilha de listas por link e cópia de segurança em JSON
 - Ajuda com imagens, no botão **?**
+- Em português, com opção para inglês no menu **⋮**
 - Funciona sem rede e instala-se no ecrã principal
 
 Não há registo nem servidor: os dados ficam no telemóvel de cada pessoa (localStorage).
@@ -27,11 +28,12 @@ Não há registo nem servidor: os dados ficam no telemóvel de cada pessoa (loca
 ```
 index.html             estrutura da página
 css/style.css          aspeto
+js/i18n.js             textos em português e inglês
 js/app.js              lógica, dados e cálculos (em cêntimos inteiros)
 sw.js                  funcionamento sem rede e número da versão
 manifest.webmanifest   dados de instalação
 icons/                 ícones da app
-ajuda/                 imagens do guia de utilização
+help/pt/, help/en/     imagens do guia, em cada língua
 fonts/                 letra Barlow (licença SIL OFL em OFL.txt)
 docs/                  imagem deste README
 ```
@@ -41,11 +43,15 @@ docs/                  imagem deste README
 ## Publicar uma versão nova
 
 1. Alterar os ficheiros.
-2. Em `sw.js`, mudar `VERSION` (por exemplo, `1.1.0` para `1.1.1`). Sem isto, os telemóveis ficam na versão antiga.
+2. Em `sw.js`, mudar `VERSION` (por exemplo, `1.2.0` para `1.2.1`). Sem isto, os telemóveis ficam na versão antiga.
 3. Se houver ficheiros novos, juntá-los a `FILES` ou `EXTRA`, em `sw.js`.
 4. Fazer commit para `main`. O GitHub Pages publica sozinho.
 
 Quem abrir a app com rede vê o aviso "Há uma versão nova da app".
+
+## Textos e línguas
+
+O código está em inglês. Os textos da app estão todos em `js/i18n.js`, um bloco por língua. Para juntar outra língua, copiar o bloco `en`, traduzi-lo, criar `help/<língua>/` com as imagens, juntar as alturas a `HELP_HEIGHTS` em `js/app.js` e a língua à lista `EXTRA` em `sw.js`.
 
 ## Experimentar no computador
 
