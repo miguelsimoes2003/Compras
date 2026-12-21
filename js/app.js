@@ -168,10 +168,25 @@ function toast(text, actionLabel, action, duration = 7000) {
    history.state.depth: 0 = lists, 1 = one list, 2 = panel ---------- */
 let onPanelClose = null, returnFocusTo = null;
 const isPanelOpen = () => !$('overlay').hidden;
+
+/* What can be tapped behind the panel. Forms block everything; the help and the menus leave the header working.
+   panelKind: 'help', 'home-menu', 'list-menu' or null; redrawPanel draws the same panel again in another language */
+let panelKind = null, redrawPanel = null;
+function setBackground(screenBlocked, contentBlocked) {
+  for (const screen of [$('home'), $('shop')]) {
+    screen.inert = screenBlocked;
+    screen.querySelectorAll('main, footer').forEach(part => { part.inert = contentBlocked; });
+  }
+  $('panel').setAttribute('aria-modal', screenBlocked);
+  document.querySelectorAll('[data-help]').forEach(e => e.setAttribute('aria-expanded', panelKind === 'help'));
+  $('homeMenu').setAttribute('aria-expanded', panelKind === 'home-menu');
+  $('listMenu').setAttribute('aria-expanded', panelKind === 'list-menu');
+}
+function keepHeaderWorking(kind, redraw) { panelKind = kind; redrawPanel = redraw; setBackground(false, true); }
 function hidePanel() {
   if (!isPanelOpen()) return;
   const callback = onPanelClose; onPanelClose = null;
-  $('overlay').hidden = true; $('home').inert = $('shop').inert = false;
+  $('overlay').hidden = true; panelKind = redrawPanel = null; setBackground(false, false);
   callback?.();
   if (returnFocusTo) $(returnFocusTo)?.focus({ preventScroll: true });
 }
@@ -181,7 +196,7 @@ function openPanel(title, ...children) {
   else { returnFocusTo = document.activeElement?.id; history.pushState({ depth: 2 }, ''); }
   $('toast').hidden = true;
   $('panel').replaceChildren(el('h3', { id: 'panelTitle', textContent: title }), ...children.filter(Boolean));
-  $('panel').scrollTop = 0; $('overlay').hidden = false; $('home').inert = $('shop').inert = true; layout();
+  $('panel').scrollTop = 0; $('overlay').hidden = false; panelKind = redrawPanel = null; setBackground(true, true); layout();
 }
 function openList(id) {
   if (isPanelOpen()) { hidePanel(); history.replaceState({ depth: 1 }, ''); } else history.pushState({ depth: 1 }, '');
@@ -192,7 +207,7 @@ addEventListener('popstate', event => {
   if (depth < 2) hidePanel();
   if (depth < 1 && state.cur) { state.cur = null; $('toast').hidden = true; commit(); }
 });
-$('back').onclick = () => history.back();
+$('back').onclick = () => history.go(isPanelOpen() ? -2 : -1);
 $('overlay').addEventListener('click', event => { if (event.target === $('overlay')) closePanel(); });
 addEventListener('keydown', event => { if (event.key === 'Escape') closePanel(); });
 
@@ -279,9 +294,10 @@ function listMenu(id) {
     [t('duplicate'), () => duplicateList(list)],
     [t('deleteList'), () => deleteListPanel(list), 'danger'],
   ]);
+  keepHeaderWorking('list-menu', () => listMenu(id));
 }
 $('newList').onclick = newListPanel;
-$('listMenu').onclick = () => listMenu(state.cur);
+$('listMenu').onclick = () => panelKind === 'list-menu' ? closePanel() : listMenu(state.cur);
 $('summary').onclick = () => goalPanel(currentList());
 $('newTrip').onclick = () => startNewTrip(currentList());
 
@@ -482,23 +498,28 @@ $('backupFile').onchange = async event => {
 
 /* ---------- Main menu, language and install ---------- */
 const CACHE_PREFIX = 'compras-'; // same as in sw.js
-$('homeMenu').onclick = async () => {
+$('homeMenu').onclick = () => panelKind === 'home-menu' ? closePanel() : homeMenu();
+async function homeMenu() {
   menuPanel(t('options'), [
     [t('openLink'), pasteLinkPanel],
     [t('exportBackup'), exportBackup],
     [t('importBackup'), () => $('backupFile').click()],
     !isInstalled && [t('install'), installPanel],
   ]);
+  keepHeaderWorking('home-menu', homeMenu);
   const menu = $('panel').querySelector('.menu');
   try {
     const cache = (await caches.keys()).filter(key => key.startsWith(CACHE_PREFIX)).sort().pop();
     if (cache && menu.isConnected) $('panel').append(el('p', { className: 'version', textContent: t('version', cache.slice(CACHE_PREFIX.length)) }));
   } catch {}
-};
+}
 /* Moves on to the next language in STRINGS */
 $('languageButton').onclick = () => {
   const codes = Object.keys(STRINGS);
   setLanguage(codes[(codes.indexOf(language) + 1) % codes.length]); render();
+  if (!redrawPanel) return;
+  const panel = $('panel'), position = panel.scrollTop / panel.scrollHeight; // stay on the same help step
+  redrawPanel(); panel.scrollTop = position * panel.scrollHeight;
 };
 let installPrompt = null;
 addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; });
@@ -516,8 +537,9 @@ function helpPanel() {
     el('li', {}, el('h4', {}, el('b', { textContent: i + 1 }), step.title), paragraph(step.text),
       el('img', { src: `help/${language}/${HELP_PICTURES[i]}.webp`, alt: step.alt, width: 720, height: HELP_HEIGHTS[language]?.[i] ?? 720 })))),
     el('div', { className: 'panel-actions' }, button('primary', t('close'), closePanel)));
+  keepHeaderWorking('help', helpPanel);
 }
-document.querySelectorAll('[data-help]').forEach(e => e.onclick = helpPanel);
+document.querySelectorAll('[data-help]').forEach(e => e.onclick = () => panelKind === 'help' ? closePanel() : helpPanel());
 
 /* ---------- Start ---------- */
 addEventListener('storage', event => { // changed in another tab
