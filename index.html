@@ -28,7 +28,7 @@
     </div></header>
     <main>
       <p class="warning" data-i18n="storageWarning" hidden></p>
-      <div id="noLists" class="empty"><strong data-i18n="noListsTitle"></strong><p data-i18n="noListsText"></p><button class="secondary" data-help data-i18n="seeHow"></button></div>
+      <div id="noLists" class="empty"><svg viewBox="0 0 24 24" class="stroke picture" aria-hidden="true"><path d="M3 10h18l-2 10H5zM8 10l3-6M16 10l-3-6M9.5 14v2.5M14.5 14v2.5"/></svg><strong data-i18n="noListsTitle"></strong><p data-i18n="noListsText"></p><button class="secondary" data-help data-i18n="seeHow"></button></div>
       <ul id="lists"></ul>
     </main>
     <footer><button class="primary" id="newList" data-i18n="newList"></button></footer>
@@ -52,13 +52,14 @@
     </header>
     <main id="shopBody">
       <p class="warning" data-i18n="storageWarning" hidden></p>
-      <div id="noItems" class="empty"><strong data-i18n="emptyListTitle"></strong><p data-i18n="emptyListText"></p></div>
+      <div id="noItems" class="empty"><svg viewBox="0 0 24 24" class="stroke picture" aria-hidden="true"><path d="M3 10h18l-2 10H5zM8 10l3-6M16 10l-3-6M9.5 14v2.5M14.5 14v2.5"/></svg><strong data-i18n="emptyListTitle"></strong><p data-i18n="emptyListText"></p></div>
       <div id="pendingSection"><h2 id="pendingHeading"></h2><ul id="pendingItems"></ul></div>
       <div id="cartSection"><h2 id="cartHeading"></h2><ul id="cartItems"></ul><button class="secondary" id="newTrip" data-i18n="newTrip"></button></div>
     </main>
     <footer>
       <div id="suggestions"></div>
       <form id="addForm" autocomplete="off">
+        <svg viewBox="0 0 24 24" class="stroke" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         <input id="addInput" data-i18n-label="addProduct" data-i18n-placeholder="addProduct" enterkeyhint="done" autocapitalize="sentences">
         <div id="addButtons"><button type="submit" class="primary" data-i18n="addToList"></button><button type="button" class="accent" id="addToCart" data-i18n="alreadyInCart"></button></div>
       </form>
@@ -66,7 +67,7 @@
   </section>
 
   <!-- Panel shared by products, target amount, menus, help and confirmations -->
-  <div id="overlay" hidden><div id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle"></div></div>
+  <div id="overlay" hidden><div id="panel" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="panelTitle"></div></div>
   <div id="toast" role="status" hidden><span></span><button></button></div>
 </div>
 <input type="file" id="backupFile" accept=".json,application/json" hidden>

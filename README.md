@@ -43,7 +43,7 @@ docs/                  imagem deste README
 ## Publicar uma versão nova
 
 1. Alterar os ficheiros.
-2. Em `sw.js`, mudar `VERSION` (por exemplo, `1.2.2` para `1.2.3`). Sem isto, os telemóveis ficam na versão antiga.
+2. Em `sw.js`, mudar `VERSION` (por exemplo, `1.3.0` para `1.3.1`). Sem isto, os telemóveis ficam na versão antiga.
 3. Se houver ficheiros novos, juntá-los a `FILES` ou `EXTRA`, em `sw.js`.
 4. Fazer commit para `main`. O GitHub Pages publica sozinho.
 

@@ -39,6 +39,7 @@ const nameKey = name => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').to
 const STORAGE_KEY = 'compras-dados-v1'; // do not rename: people already have lists saved under it
 const DEFAULT_GOAL = 10000;
 const QUICK_GOALS = [10000, 12000];
+const MAX_QUANTITY = 9999999; // units or grams
 const isObject = x => x && typeof x === 'object' && !Array.isArray(x);
 const isInt = (n, max) => Number.isSafeInteger(n) && n >= 0 && n <= max;
 
@@ -46,7 +47,7 @@ const isInt = (n, max) => Number.isSafeInteger(n) && n >= 0 && n <= max;
 function cleanItem(raw) {
   if (!isObject(raw) || typeof raw.n !== 'string' || !raw.n.trim()) return null;
   const u = raw.u === 'kg' ? 'kg' : 'un', p = isInt(raw.p, 99999999) ? raw.p : null;
-  return { id: newId(), n: raw.n.trim().slice(0, 120), q: isInt(raw.q, 9999999) && raw.q > 0 ? raw.q : u === 'kg' ? 1000 : 1, u, p, c: !!raw.c && p != null, ct: isInt(raw.ct, 1e15) ? raw.ct : 0 };
+  return { id: newId(), n: raw.n.trim().slice(0, 120), q: isInt(raw.q, MAX_QUANTITY) && raw.q > 0 ? raw.q : u === 'kg' ? 1000 : 1, u, p, c: !!raw.c && p != null, ct: isInt(raw.ct, 1e15) ? raw.ct : 0 };
 }
 function cleanList(raw) {
   if (!isObject(raw) || !Array.isArray(raw.items)) return null;
@@ -95,27 +96,39 @@ function icon(pathData) {
   svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'stroke'); path.setAttribute('d', pathData);
   svg.append(path); return svg;
 }
+const MENU_ICONS = {
+  newTrip: 'M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5', share: 'M12 15V4M8 7.5L12 3.5l4 4M5 12v7h14v-7', goal: 'M5 21V4h12l-2.5 4L17 12H5',
+  rename: 'M4 20l1-5L16 4l4 4L9 19z', duplicate: 'M9 9h11v11H9zM5 15H4V4h11v1', remove: 'M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  save: 'M12 4v11M8 11.5l4 4 4-4M5 20h14', load: 'M12 15V4M8 7.5L12 3.5l4 4M5 20h14', install: 'M7 3h10v18H7zM11 18h2',
+};
 const CHECK_ICON = 'M4 13l5 5L20 6', PENCIL_ICON = 'M4 20l1-5L16 4l4 4L9 19z', DOTS_ICON = 'M12 5h.01M12 12h.01M12 19h.01';
 
 function itemRow(item) {
   const isWeight = item.u === 'kg';
   const meta = item.p == null
     ? el('span', { className: 'item-meta' }, `${quantityText(item)} ${isWeight ? 'kg' : t('units')} · `, el('em', { textContent: t('noPrice') }))
-    : el('span', { className: 'item-meta' }, el('b', { className: 'number', textContent: euro(lineTotal(item)) }), ` ${quantityText(item)}${isWeight ? ' kg' : ''} × ${euro(item.p)}`);
+    : el('span', { className: 'item-meta', textContent: `${quantityText(item)}${isWeight ? ' kg' : ''} × ${euro(item.p)}` });
+  const price = item.p == null ? null : el('b', { className: 'item-price number', textContent: euro(lineTotal(item)) });
   return el('li', { className: item.c ? 'in-cart' : '', id: 'item-' + item.id },
     el('button', { className: 'mark', id: 'mark-' + item.id, 'aria-pressed': item.c, onClick: () => toggle(item.id) },
-      el('span', { className: 'check' }, icon(CHECK_ICON)), el('span', {}, el('span', { className: 'item-name', textContent: item.n }), meta)),
+      el('span', { className: 'check' }, icon(CHECK_ICON)), el('span', { className: 'item-text' }, el('span', { className: 'item-name', textContent: item.n }), meta), price),
     el('button', { className: 'edit', id: 'edit-' + item.id, 'aria-label': t('edit', item.n), onClick: () => itemPanel(item.id) }, icon(PENCIL_ICON)));
 }
 function listRow(list) {
+  const { cart } = totalsOf(list);
   return el('li', {},
-    el('button', { className: 'list-link', onClick: () => openList(list.id) }, el('strong', { textContent: list.n }), el('span', { textContent: t('listSummary', list.items.length, euro(totalsOf(list).cart), euroShort(list.goal)) })),
+    el('button', { className: 'list-link', onClick: () => openList(list.id) }, el('strong', { textContent: list.n }), el('span', { textContent: t('listSummary', list.items.length, euro(cart), euroShort(list.goal)) }),
+      el('span', { className: 'bar' + (cart >= list.goal ? ' full' : '') }, el('i', { style: `width:${goalPercent(cart, list)}%` }))),
     el('button', { className: 'icon-button', 'aria-label': t('optionsFor', list.n), onClick: () => listMenu(list.id) }, icon(DOTS_ICON)));
 }
+
+const goalPercent = (cart, list) => Math.min(100, cart / list.goal * 100);
 
 let announce = false; // stay quiet the first time a list is drawn
 function render() {
   const list = currentList(), focusedId = document.activeElement?.id;
+  document.querySelector('meta[name=theme-color]').content = list && totalsOf(list).cart >= list.goal ? '#0a6335' : '#4b1858'; // same as the header
   $('home').hidden = !!list; $('shop').hidden = !list;
   document.querySelectorAll('.warning').forEach(e => { e.hidden = !saveFailed; });
   if (list) renderShop(list); else { announce = false; renderHome(); }
@@ -132,7 +145,7 @@ function renderShop(list) {
   $('total').textContent = euro(totals.cart);
   $('remaining').textContent = reached ? t('goalReached') : t('remaining', euro(list.goal - totals.cart), euroShort(list.goal));
   $('shopHeader').classList.toggle('goal-reached', reached);
-  document.querySelector('#progress i').style.width = Math.min(100, totals.cart / list.goal * 100) + '%';
+  document.querySelector('#progress i').style.width = goalPercent(totals.cart, list) + '%';
   $('estimate').textContent = list.items.length ? t('estimate', euro(totals.all), totals.unpriced) : t('goalIs', euroShort(list.goal));
   if (announce) $('liveRegion').textContent = `${t('totalSpoken', euro(totals.cart))} ${$('remaining').textContent}`;
   announce = true;
@@ -193,10 +206,14 @@ function hidePanel() {
 function closePanel() { if (isPanelOpen()) { hidePanel(); history.back(); } }
 function openPanel(title, ...children) {
   if (isPanelOpen()) { const callback = onPanelClose; onPanelClose = null; callback?.(); }
-  else { returnFocusTo = document.activeElement?.id; history.pushState({ depth: 2 }, ''); }
+  else {
+    // the keyboard only opens when the person taps a field, so never go back to a field by itself
+    returnFocusTo = document.activeElement?.matches('input') ? null : document.activeElement?.id;
+    history.pushState({ depth: 2 }, '');
+  }
   $('toast').hidden = true;
   $('panel').replaceChildren(el('h3', { id: 'panelTitle', textContent: title }), ...children.filter(Boolean));
-  $('panel').scrollTop = 0; $('overlay').hidden = false; panelKind = redrawPanel = null; setBackground(true, true); layout();
+  $('panel').scrollTop = 0; $('overlay').hidden = false; panelKind = redrawPanel = null; setBackground(true, true); $('panel').focus({ preventScroll: true }); layout();
 }
 function openList(id) {
   if (isPanelOpen()) { hidePanel(); history.replaceState({ depth: 1 }, ''); } else history.pushState({ depth: 1 }, '');
@@ -220,7 +237,8 @@ function confirmPanel(title, text, confirmText, onConfirm, isDangerous) {
   openPanel(title, paragraph(text), button(isDangerous ? 'accent' : 'primary', confirmText, onConfirm), closeButton(t('cancel')));
 }
 function menuPanel(title, entries) {
-  openPanel(title, el('div', { className: 'menu' }, ...entries.filter(Boolean).map(([text, action, className]) => button(className || '', text, action))), closeButton());
+  openPanel(title, el('div', { className: 'menu' }, ...entries.filter(Boolean).map(([iconName, text, action, className]) =>
+    el('button', { type: 'button', className: className || '', onClick: action }, icon(MENU_ICONS[iconName]), el('span', { textContent: text })))), closeButton());
 }
 /* `onSubmit` returns an error message, or nothing when all is well */
 function formPanel(title, fields, submitText, onSubmit) {
@@ -264,7 +282,6 @@ function goalPanel(list) {
 function renamePanel(list) {
   const name = el('input', { id: 'renameInput', value: list.n, maxLength: 80, autocomplete: 'off' });
   formPanel(t('rename'), [el('label', { style: 'margin-bottom:12px' }, t('listName'), name)], t('save'), () => { if (!name.value.trim()) return t('nameMissing'); list.n = name.value.trim(); commit(); closePanel(); });
-  name.focus(); name.select();
 }
 /* Unticks everything but keeps products and prices */
 function startNewTrip(list) {
@@ -287,12 +304,12 @@ function deleteListPanel(list) {
 function listMenu(id) {
   const list = state.lists.find(other => other.id === id);
   menuPanel(list.n, [
-    list.items.some(item => item.c) && [t('newTrip'), () => startNewTrip(list)],
-    [t('shareByLink'), () => sharePanel(list)],
-    [t('changeGoalLabel'), () => goalPanel(list)],
-    [t('rename'), () => renamePanel(list)],
-    [t('duplicate'), () => duplicateList(list)],
-    [t('deleteList'), () => deleteListPanel(list), 'danger'],
+    list.items.some(item => item.c) && ['newTrip', t('newTrip'), () => startNewTrip(list)],
+    ['share', t('shareByLink'), () => sharePanel(list)],
+    ['goal', t('changeGoalLabel'), () => goalPanel(list)],
+    ['rename', t('rename'), () => renamePanel(list)],
+    ['duplicate', t('duplicate'), () => duplicateList(list)],
+    ['remove', t('deleteList'), () => deleteListPanel(list), 'danger'],
   ]);
   keepHeaderWorking('list-menu', () => listMenu(id));
 }
@@ -325,13 +342,15 @@ function itemFields(item, onChange) {
   const units = ['un', 'kg'];
   const unitButtons = units.map(u => button('', t(u === 'kg' ? 'byWeight' : 'byUnit'), () => { if (unit === u) return; unit = u; quantity.value = '1'; update(); }));
 
-  const read = () => ({ u: unit, q: parseDecimal(quantity.value, quantityDecimals()), p: price.value.trim() ? parseDecimal(price.value, 2) : null });
+  const readQuantity = () => { const q = parseDecimal(quantity.value, quantityDecimals()); return q <= MAX_QUANTITY ? q : null; };
+  const read = () => ({ u: unit, q: readQuantity(), p: price.value.trim() ? parseDecimal(price.value, 2) : null });
   const errorIn = priceRequired => {
     const values = read();
-    if (!values.q) { quantity.focus(); return t(unit === 'kg' ? 'badWeight' : 'badQuantity'); }
-    if (price.value.trim() && values.p == null) { price.focus(); return t('badPrice'); }
-    if (priceRequired && values.p == null) { price.focus(); return t('priceMissing'); }
-    return '';
+    quantity.setAttribute('aria-invalid', !values.q); price.setAttribute('aria-invalid', false);
+    if (!values.q) return t(unit === 'kg' ? 'badWeight' : 'badQuantity');
+    const problem = values.p != null ? '' : price.value.trim() ? t('badPrice') : priceRequired ? t('priceMissing') : '';
+    price.setAttribute('aria-invalid', !!problem);
+    return problem;
   };
   const update = () => {
     unitButtons.forEach((b, i) => b.setAttribute('aria-pressed', unit === units[i]));
@@ -344,12 +363,12 @@ function itemFields(item, onChange) {
     const size = unit === 'kg' ? 100 : 1, now = parseDecimal(quantity.value, quantityDecimals()) || 0;
     quantity.value = quantityText({ u: unit, q: Math.min(999999, Math.max(size, now + direction * size)) }); update();
   };
-  quantity.oninput = price.oninput = update; quantity.onfocus = () => quantity.select();
+  quantity.oninput = price.oninput = update; quantity.onfocus = () => quantity.select(); price.onfocus = () => price.select();
   const minus = button('', '−', step(-1)), plus = button('', '+', step(1));
   minus.setAttribute('aria-label', t('less')); plus.setAttribute('aria-label', t('more'));
   update();
   return {
-    read, errorIn, price,
+    read, errorIn,
     elements: [
       el('div', { className: 'segmented', role: 'group', 'aria-label': t('soldBy') }, ...unitButtons),
       el('div', { className: 'field-row' }, el('div', {}, quantityLabel, el('div', { className: 'stepper' }, minus, quantity, plus)), el('div', {}, priceLabel, price)),
@@ -361,7 +380,6 @@ function itemFields(item, onChange) {
 function pricePanel(item, onDone) {
   const fields = itemFields(item);
   formPanel(item.n, fields.elements, t('putInCart'), () => { const error = fields.errorIn(true); if (error) return error; Object.assign(item, fields.read()); onDone(); closePanel(); });
-  fields.price.focus();
 }
 /* Editing: every change is saved at once and the total follows */
 function itemPanel(id) {
@@ -387,47 +405,51 @@ function deleteItem(item) {
 function parseEntry(text) {
   text = text.replace(/\s+/g, ' ').trim();
   let q = null, u = null, match;
-  if ((match = text.match(/^(\d+(?:[.,]\d+)?) ?(kg|g) (?:(?:de|of) )?(.+)$/i)) && (q = parseDecimal(match[1], match[2].toLowerCase() === 'g' ? 0 : 3))) { u = 'kg'; text = match[3]; }
+  if ((match = text.match(/^(\d+(?:[.,]\d+)?) ?(kg|g) (?:(?:de|of) )?(.+)$/i)) && (q = parseDecimal(match[1], match[2].toLowerCase() === 'g' ? 0 : 3)) && q <= MAX_QUANTITY) { u = 'kg'; text = match[3]; }
   else if ((match = text.match(/^([1-9]\d{0,2}) ?x? (.+)$/i)) && !/^(l|lt|ml|cl|kg|g)\b/i.test(match[2])) { q = +match[1]; text = match[2]; }
   else if (match = text.match(/^(.+?) x ?([1-9]\d{0,2})$/i)) { q = +match[2]; text = match[1]; }
+  if (q > MAX_QUANTITY) q = null;
   return text ? { n: (text[0].toUpperCase() + text.slice(1)).slice(0, 120), q, u } : null;
 }
-function addItem(text, toCart, exactName) {
-  const input = $('addInput'), entry = parseEntry(text); if (!entry) return input.focus();
-  if (exactName) entry.n = exactName;
-  const list = currentList(), key = nameKey(entry.n), existing = list.items.find(item => nameKey(item.n) === key);
-  const clearInput = keepFocus => { input.value = ''; updateSuggestions(); if (!keepFocus) input.blur(); };
+/* The add field keeps the focus it has: an open keyboard stays open to add several products, a closed one stays closed */
+function addItem(entry, toCart) {
+  if (!entry) return;
+  const input = $('addInput'), list = currentList(), key = nameKey(entry.n), existing = list.items.find(item => nameKey(item.n) === key);
+  const clearInput = () => { input.value = ''; updateSuggestions(); };
   if (existing) {
-    clearInput(toCart);
+    clearInput(); input.blur();
     if (toCart && !existing.c) { toggle(existing.id); if (existing.c) toast(t('movedToCart', existing.n)); return; }
     toast(t('alreadyThere', existing.n, existing.c), t('change'), () => itemPanel(existing.id)); return highlight(existing.id);
   }
   const known = state.mem[key], u = entry.u || (entry.q ? 'un' : known?.u) || 'un';
   const item = { id: newId(), n: entry.n, q: entry.q || (u === 'kg' ? 1000 : 1), u, p: known && known.u === u ? known.p : null, c: false, ct: 0 };
-  const store = () => { list.items.push(item); remember(item); };
-  if (!toCart) { store(); clearInput(true); commit(); input.focus(); return $('item-' + item.id)?.scrollIntoView({ block: 'nearest' }); }
-  clearInput();
-  if (item.p == null || u === 'kg') pricePanel(item, () => { store(); putInCart(item); });
+  const store = () => { list.items.push(item); remember(item); clearInput(); };
+  if (!toCart) { store(); commit(); return $('item-' + item.id)?.scrollIntoView({ block: 'nearest' }); }
+  input.blur();
+  if (item.p == null || u === 'kg') pricePanel(item, () => { store(); putInCart(item); }); // cancelling keeps what was typed
   else { store(); putInCart(item); toast(t('addedToCart', item.n)); }
 }
+/* Known products where each typed word starts a word of the name; names that start with the text come first */
+function searchProducts(name) {
+  const key = nameKey(name), typed = key.split(' '), onList = new Set(currentList()?.items.map(item => nameKey(item.n)));
+  return Object.entries(state.mem)
+    .filter(([known]) => !onList.has(known) && typed.every(word => known.split(' ').some(part => part.startsWith(word))))
+    .sort(([a], [b]) => b.startsWith(key) - a.startsWith(key)).slice(0, 6).map(([, known]) => known);
+}
 function updateSuggestions() {
-  const text = $('addInput').value, entry = text.trim() ? parseEntry(text) : null;
-  let matches = [];
-  if (entry) {
-    const key = nameKey(entry.n), onList = new Set(currentList()?.items.map(item => nameKey(item.n)));
-    matches = Object.entries(state.mem).filter(([known]) => !onList.has(known) && (known.startsWith(key) || known.includes(' ' + key))).slice(0, 6);
-  }
-  $('suggestions').replaceChildren(...matches.map(([, known]) => {
+  const text = $('addInput').value, entry = parseEntry(text), matches = entry ? searchProducts(entry.n) : [];
+  $('suggestions').replaceChildren(...matches.map(known => {
     const price = known.p == null ? '' : ` · ${euro(known.p)}${known.u === 'kg' ? '/kg' : ''}`;
-    const suggestion = button('', known.n + price, () => addItem((entry.u ? kgText(entry.q) + ' kg ' : entry.q ? entry.q + ' ' : '') + known.n, false, known.n));
+    const suggestion = button('', known.n + price, () => addItem({ n: known.n, q: entry.q, u: entry.u }, false));
     suggestion.onmousedown = event => event.preventDefault();
     return suggestion;
   }));
+  $('suggestions').scrollLeft = 0;
   $('suggestions').classList.toggle('visible', !!matches.length); $('addForm').classList.toggle('typing', !!text.trim()); layout();
 }
 $('addInput').oninput = updateSuggestions;
-$('addForm').onsubmit = event => { event.preventDefault(); addItem($('addInput').value, false); };
-$('addToCart').onclick = () => addItem($('addInput').value, true);
+$('addForm').onsubmit = event => { event.preventDefault(); addItem(parseEntry($('addInput').value), false); };
+$('addToCart').onclick = () => addItem(parseEntry($('addInput').value), true);
 $('addButtons').onmousedown = event => event.preventDefault(); // keep the keyboard open until the tap counts
 
 /* ---------- Share links: the data only travels in the # fragment, never to a server ---------- */
@@ -467,7 +489,6 @@ function offerList(list, openedFromLink) {
 function pasteLinkPanel() {
   const input = el('input', { id: 'pasteLink', autocomplete: 'off', placeholder: t('pasteHere'), style: 'margin-bottom:10px' });
   formPanel(t('openLink'), [paragraph(t('openLinkText')), input], t('open'), () => { const list = readLink(input.value); if (!list) return t('linkHasNoList'); offerList(list); });
-  input.focus();
 }
 
 /* ---------- Backup ---------- */
@@ -501,15 +522,16 @@ const CACHE_PREFIX = 'compras-'; // same as in sw.js
 $('homeMenu').onclick = () => panelKind === 'home-menu' ? closePanel() : homeMenu();
 async function homeMenu() {
   menuPanel(t('options'), [
-    [t('openLink'), pasteLinkPanel],
-    [t('exportBackup'), exportBackup],
-    [t('importBackup'), () => $('backupFile').click()],
-    !isInstalled && [t('install'), installPanel],
+    ['link', t('openLink'), pasteLinkPanel],
+    ['save', t('exportBackup'), exportBackup],
+    ['load', t('importBackup'), () => $('backupFile').click()],
+    !isInstalled && ['install', t('install'), installPanel],
   ]);
   keepHeaderWorking('home-menu', homeMenu);
   const menu = $('panel').querySelector('.menu');
   try {
-    const cache = (await caches.keys()).filter(key => key.startsWith(CACHE_PREFIX)).sort().pop();
+    // the oldest one is running; a newer one is still waiting for "Update"
+    const [cache] = (await caches.keys()).filter(key => key.startsWith(CACHE_PREFIX)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
     if (cache && menu.isConnected) $('panel').append(el('p', { className: 'version', textContent: t('version', cache.slice(CACHE_PREFIX.length)) }));
   } catch {}
 }
@@ -519,7 +541,7 @@ $('languageButton').onclick = () => {
   setLanguage(codes[(codes.indexOf(language) + 1) % codes.length]); render();
   if (!redrawPanel) return;
   const panel = $('panel'), position = panel.scrollTop / panel.scrollHeight; // stay on the same help step
-  redrawPanel(); panel.scrollTop = position * panel.scrollHeight;
+  redrawPanel(); panel.scrollTop = position * panel.scrollHeight; $('languageButton').focus({ preventScroll: true });
 };
 let installPrompt = null;
 addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; });
@@ -531,7 +553,7 @@ function installPanel() {
 /* ---------- Help, with pictures of the app in each language: help/<language>/<picture>.webp ---------- */
 const HELP_PICTURES = ['1-create', '2-add', '3-tick', '4-price', '5-total', '6-edit', '7-new-trip', '8-menu'];
 /* Height of each 720 px wide picture, so the text does not jump while they load */
-const HELP_HEIGHTS = { pt: [754, 258, 1140, 596, 410, 500, 478, 1162], en: [754, 258, 1140, 596, 410, 500, 478, 1162] };
+const HELP_HEIGHTS = { pt: [792, 272, 1206, 648, 438, 510, 456, 1262], en: [792, 272, 1206, 648, 438, 510, 456, 1262] };
 function helpPanel() {
   openPanel(t('helpTitle'), el('ol', { className: 'help' }, ...t('helpSteps').map((step, i) =>
     el('li', {}, el('h4', {}, el('b', { textContent: i + 1 }), step.title), paragraph(step.text),

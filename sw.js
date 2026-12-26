@@ -1,5 +1,5 @@
 /* Change this number on EVERY release: it is what makes phones pick up the new version. */
-const VERSION = '1.2.2';
+const VERSION = '1.3.0';
 const CACHE = 'compras-' + VERSION;
 const FILES = ['./', 'index.html', 'css/style.css', 'js/i18n.js', 'js/app.js', 'manifest.webmanifest'];
 /* The app still works offline if any of these is missing */
