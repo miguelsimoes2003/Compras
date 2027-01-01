@@ -10,6 +10,7 @@ Lista de compras para telemóvel que soma o que já está no carrinho e mostra q
 
 - Várias listas, cada uma com o seu valor objetivo
 - Produtos à unidade ou a peso, com o preço opcional até chegar à loja
+- Nomes completados às primeiras letras, com mais de mil produtos de supermercado e os que a pessoa já comprou
 - Sugestão do último preço de cada produto
 - Partilha de listas por link e cópia de segurança em JSON
 - Ajuda com imagens, no botão **?**
@@ -29,6 +30,7 @@ Não há registo nem servidor: os dados ficam no telemóvel de cada pessoa (loca
 index.html             estrutura da página
 css/style.css          aspeto
 js/i18n.js             textos em português e inglês
+js/products.js         produtos sugeridos ao escrever, em cada língua
 js/app.js              lógica, dados e cálculos (em cêntimos inteiros)
 sw.js                  funcionamento sem rede e número da versão
 manifest.webmanifest   dados de instalação
@@ -51,7 +53,7 @@ Quem abrir a app com rede vê o aviso "Há uma versão nova da app".
 
 ## Textos e línguas
 
-O código está em inglês. Os textos da app estão todos em `js/i18n.js`, um bloco por língua. Para juntar outra língua, copiar o bloco `en`, traduzi-lo, criar `help/<língua>/` com as imagens, juntar as alturas a `HELP_HEIGHTS` em `js/app.js` e a língua à lista `EXTRA` em `sw.js`.
+O código está em inglês. Os textos da app estão todos em `js/i18n.js`, um bloco por língua, e os produtos sugeridos em `js/products.js`. Para juntar outra língua, copiar o bloco `en` dos dois ficheiros, traduzi-lo, criar `help/<língua>/` com as imagens, juntar as alturas a `HELP_HEIGHTS` em `js/app.js` e a língua à lista `EXTRA` em `sw.js`.
 
 ## Experimentar no computador
 

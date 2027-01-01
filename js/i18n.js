@@ -31,7 +31,7 @@ const STRINGS = {
     storageWarning: 'Este telemóvel não está a deixar guardar a lista. Se fechares a app, perdes as alterações. Não uses o modo privado.',
 
     products: n => `${n} ${n === 1 ? 'produto' : 'produtos'}`,
-    listSummary: (n, cart, goal) => `${STRINGS.pt.products(n)} · ${cart} de ${goal}`,
+    ofGoal: goal => `de ${goal}`,
     optionsFor: name => `Opções de ${name}`,
     edit: name => `Editar ${name}`,
     units: 'un.',
@@ -41,8 +41,8 @@ const STRINGS = {
     estimate: (total, unpriced) => `Lista completa: ${total}` + (unpriced ? ` (${STRINGS.pt.products(unpriced)} sem preço)` : ''),
     goalIs: goal => `Objetivo: ${goal}`,
     totalSpoken: total => `Total ${total}.`,
-    pending: n => `Falta apanhar (${n})`,
-    inCart: n => `No carrinho (${n})`,
+    pending: 'Falta apanhar',
+    inCart: 'No carrinho',
 
     cancel: 'Cancelar',
     close: 'Fechar',
@@ -136,7 +136,7 @@ const STRINGS = {
     helpTitle: 'Como usar a app',
     helpSteps: [
       { title: 'Criar a lista', text: 'Toca em “Nova lista”. Escolhe quanto queres gastar para ganhar os vales: 100 €, 120 € ou outro valor.', alt: 'Painel para criar uma lista, com os botões 100 € e 120 €' },
-      { title: 'Juntar os produtos', text: 'Escreve em baixo e toca em “Juntar à lista”. Se quiseres mais do que um, põe o número antes: “6 leite”. O preço pode ficar para a loja.', alt: 'Produto escrito em baixo e botão Juntar à lista' },
+      { title: 'Juntar os produtos', text: 'Escreve as primeiras letras em baixo e toca no nome que aparecer. Se não aparecer, escreve-o todo e toca em “Juntar à lista”. Se quiseres mais do que um, põe o número antes: “6 leite”. O preço pode ficar para a loja.', alt: 'Primeiras letras escritas em baixo e os nomes sugeridos por cima' },
       { title: 'Na loja, tocar no produto', text: 'Quando puseres um produto no carrinho, toca nele. Fica riscado e o preço soma sozinho. Enganaste-te? Toca outra vez.', alt: 'Lista com um produto destacado' },
       { title: 'Escrever o preço', text: 'Se o produto ainda não tiver preço, a app pergunta. Toca no espaço do preço, escreve o que está na prateleira e toca em “Pôr no carrinho”. Para fruta ou carne, escolhe “A peso (kg)”.', alt: 'Painel a pedir o preço de um produto' },
       { title: 'Ver quanto falta', text: 'O número grande é o que já está no carrinho. Por baixo vês quanto falta. Quando chegares lá, esta zona fica verde.', alt: 'Total no carrinho e valor que falta, no topo do ecrã' },
@@ -173,7 +173,7 @@ const STRINGS = {
     storageWarning: 'This phone is not letting the app save your list. If you close the app, you lose your changes. Do not use private mode.',
 
     products: n => `${n} ${n === 1 ? 'product' : 'products'}`,
-    listSummary: (n, cart, goal) => `${STRINGS.en.products(n)} · ${cart} of ${goal}`,
+    ofGoal: goal => `of ${goal}`,
     optionsFor: name => `Options for ${name}`,
     edit: name => `Edit ${name}`,
     units: 'pcs',
@@ -183,8 +183,8 @@ const STRINGS = {
     estimate: (total, unpriced) => `Whole list: ${total}` + (unpriced ? ` (${STRINGS.en.products(unpriced)} without price)` : ''),
     goalIs: goal => `Target: ${goal}`,
     totalSpoken: total => `Total ${total}.`,
-    pending: n => `Still to get (${n})`,
-    inCart: n => `In the trolley (${n})`,
+    pending: 'Still to get',
+    inCart: 'In the trolley',
 
     cancel: 'Cancel',
     close: 'Close',
@@ -278,7 +278,7 @@ const STRINGS = {
     helpTitle: 'How to use the app',
     helpSteps: [
       { title: 'Create the list', text: 'Tap “New list”. Choose how much you want to spend to earn the vouchers: €100, €120 or another amount.', alt: 'Panel for creating a list, with the €100 and €120 buttons' },
-      { title: 'Add the products', text: 'Type below and tap “Add to list”. If you want more than one, put the number first: “6 milk”. The price can wait until you are in the shop.', alt: 'Product typed below and the Add to list button' },
+      { title: 'Add the products', text: 'Type the first letters below and tap the name that shows up. If it does not show up, type it all and tap “Add to list”. If you want more than one, put the number first: “6 milk”. The price can wait until you are in the shop.', alt: 'First letters typed below and the suggested names above them' },
       { title: 'In the shop, tap the product', text: 'When you put a product in the trolley, tap it. It is crossed out and its price is added for you. Made a mistake? Tap it again.', alt: 'List with one product highlighted' },
       { title: 'Type the price', text: 'If the product has no price yet, the app asks for it. Tap the price box, type what the shelf says and tap “Put in trolley”. For fruit or meat, choose “By weight (kg)”.', alt: 'Panel asking for the price of a product' },
       { title: 'See how much is left', text: 'The big number is what is already in the trolley. Below it you see how much is left. When you get there, this area turns green.', alt: 'Trolley total and remaining amount at the top of the screen' },

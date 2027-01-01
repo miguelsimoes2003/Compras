@@ -112,13 +112,14 @@ function itemRow(item) {
   const price = item.p == null ? null : el('b', { className: 'item-price number', textContent: euro(lineTotal(item)) });
   return el('li', { className: item.c ? 'in-cart' : '', id: 'item-' + item.id },
     el('button', { className: 'mark', id: 'mark-' + item.id, 'aria-pressed': item.c, onClick: () => toggle(item.id) },
-      el('span', { className: 'check' }, icon(CHECK_ICON)), el('span', { className: 'item-text' }, el('span', { className: 'item-name', textContent: item.n }), meta), price),
+      el('span', { className: 'check' }, icon(CHECK_ICON)), el('span', { className: 'item-text' }, el('span', { className: 'item-name', textContent: item.n }), el('span', { className: 'item-line' }, meta, price))),
     el('button', { className: 'edit', id: 'edit-' + item.id, 'aria-label': t('edit', item.n), onClick: () => itemPanel(item.id) }, icon(PENCIL_ICON)));
 }
 function listRow(list) {
   const { cart } = totalsOf(list);
   return el('li', {},
-    el('button', { className: 'list-link', onClick: () => openList(list.id) }, el('strong', { textContent: list.n }), el('span', { textContent: t('listSummary', list.items.length, euro(cart), euroShort(list.goal)) }),
+    el('button', { className: 'list-link', onClick: () => openList(list.id) }, el('strong', { textContent: list.n }),
+      el('span', { className: 'list-line' }, el('b', { className: 'number', textContent: euro(cart) }), el('span', { textContent: t('ofGoal', euroShort(list.goal)) }), el('span', { className: 'count', textContent: t('products', list.items.length) })),
       el('span', { className: 'bar' + (cart >= list.goal ? ' full' : '') }, el('i', { style: `width:${goalPercent(cart, list)}%` }))),
     el('button', { className: 'icon-button', 'aria-label': t('optionsFor', list.n), onClick: () => listMenu(list.id) }, icon(DOTS_ICON)));
 }
@@ -152,7 +153,7 @@ function renderShop(list) {
   const pending = list.items.filter(item => !item.c), inCart = list.items.filter(item => item.c).sort((a, b) => b.ct - a.ct);
   $('pendingItems').replaceChildren(...pending.map(itemRow)); $('cartItems').replaceChildren(...inCart.map(itemRow));
   $('pendingSection').hidden = !pending.length; $('cartSection').hidden = !inCart.length; $('noItems').hidden = !!list.items.length;
-  $('pendingHeading').textContent = t('pending', pending.length); $('cartHeading').textContent = t('inCart', inCart.length);
+  for (const [id, text, n] of [['pendingHeading', t('pending'), pending.length], ['cartHeading', t('inCart'), inCart.length]]) $(id).replaceChildren(text + ' ', el('span', { className: 'badge', textContent: n }));
 }
 
 /* ---------- Height: the app only takes the space the keyboard leaves free ---------- */
@@ -199,6 +200,7 @@ function keepHeaderWorking(kind, redraw) { panelKind = kind; redrawPanel = redra
 function hidePanel() {
   if (!isPanelOpen()) return;
   const callback = onPanelClose; onPanelClose = null;
+  if (document.activeElement?.matches('input')) document.activeElement.blur();
   $('overlay').hidden = true; panelKind = redrawPanel = null; setBackground(false, false);
   callback?.();
   if (returnFocusTo) $(returnFocusTo)?.focus({ preventScroll: true });
@@ -225,6 +227,8 @@ addEventListener('popstate', event => {
   if (depth < 1 && state.cur) { state.cur = null; $('toast').hidden = true; commit(); }
 });
 $('back').onclick = () => history.go(isPanelOpen() ? -2 : -1);
+/* With the keyboard open, losing the focus would move the panel in the middle of a tap and the tap would be lost */
+$('panel').addEventListener('mousedown', event => { if (event.target.closest('button') && document.activeElement?.matches('input')) event.preventDefault(); });
 $('overlay').addEventListener('click', event => { if (event.target === $('overlay')) closePanel(); });
 addEventListener('keydown', event => { if (event.key === 'Escape') closePanel(); });
 
@@ -429,22 +433,38 @@ function addItem(entry, toCart) {
   if (item.p == null || u === 'kg') pricePanel(item, () => { store(); putInCart(item); }); // cancelling keeps what was typed
   else { store(); putInCart(item); toast(t('addedToCart', item.n)); }
 }
-/* Known products where each typed word starts a word of the name; names that start with the text come first */
+/* The shop catalogue (js/products.js) ready to search: [key, name] in the order it was written */
+const catalogues = {};
+const catalogue = () => catalogues[language] ??= CATALOGUE_TEXT[language].split(/[,\n]/).map(name => name.trim()).filter(Boolean).map(name => [nameKey(name), name]);
+
+/* Names where each typed word starts a word. Order: the exact name, names that start with the text, the rest;
+   within each group, products this person already bought come before the catalogue */
+const MAX_SUGGESTIONS = 6;
 function searchProducts(name) {
-  const key = nameKey(name), typed = key.split(' '), onList = new Set(currentList()?.items.map(item => nameKey(item.n)));
-  return Object.entries(state.mem)
-    .filter(([known]) => !onList.has(known) && typed.every(word => known.split(' ').some(part => part.startsWith(word))))
-    .sort(([a], [b]) => b.startsWith(key) - a.startsWith(key)).slice(0, 6).map(([, known]) => known);
+  const key = nameKey(name), typed = key.split(' ');
+  const rank = known => known === key ? 0 : known.startsWith(key) ? 1 : key.length > 1 && typed.every(word => known.split(' ').some(part => part.startsWith(word))) ? 2 : 3;
+  return [...Object.entries(state.mem), ...catalogue().filter(([known]) => !state.mem[known]).map(([known, n]) => [known, { n, u: 'un', p: null }])]
+    .map(([known, product]) => ({ known, product, rank: rank(known) })).filter(match => match.rank < 3)
+    .sort((a, b) => a.rank - b.rank).slice(0, MAX_SUGGESTIONS);
+}
+/* The letters already typed stay light and the ones the app completes are bold */
+function completedName(name, text) {
+  const typed = nameKey(text).split(' ');
+  return name.split(/([ -])/).flatMap(word => {
+    const start = typed.filter(part => nameKey(word).startsWith(part)).sort((a, b) => b.length - a.length)[0]?.length || 0;
+    return [word.slice(0, start), el('b', { textContent: word.slice(start) })];
+  });
 }
 function updateSuggestions() {
   const text = $('addInput').value, entry = parseEntry(text), matches = entry ? searchProducts(entry.n) : [];
-  $('suggestions').replaceChildren(...matches.map(known => {
-    const price = known.p == null ? '' : ` · ${euro(known.p)}${known.u === 'kg' ? '/kg' : ''}`;
-    const suggestion = button('', known.n + price, () => addItem({ n: known.n, q: entry.q, u: entry.u }, false));
+  const onList = new Set(currentList()?.items.map(item => nameKey(item.n)));
+  $('suggestions').replaceChildren(...matches.map(({ known, product }) => {
+    const price = product.p == null ? null : el('span', { className: 'known-price', textContent: euro(product.p) + (product.u === 'kg' ? '/kg' : '') });
+    const suggestion = el('button', { type: 'button', className: onList.has(known) ? 'on-list' : '', onClick: () => addItem({ n: product.n, q: entry.q, u: entry.u }, false) },
+      onList.has(known) ? icon(CHECK_ICON) : null, el('span', { className: 'name' }, ...completedName(product.n, entry.n)), price);
     suggestion.onmousedown = event => event.preventDefault();
     return suggestion;
   }));
-  $('suggestions').scrollLeft = 0;
   $('suggestions').classList.toggle('visible', !!matches.length); $('addForm').classList.toggle('typing', !!text.trim()); layout();
 }
 $('addInput').oninput = updateSuggestions;
@@ -553,7 +573,7 @@ function installPanel() {
 /* ---------- Help, with pictures of the app in each language: help/<language>/<picture>.webp ---------- */
 const HELP_PICTURES = ['1-create', '2-add', '3-tick', '4-price', '5-total', '6-edit', '7-new-trip', '8-menu'];
 /* Height of each 720 px wide picture, so the text does not jump while they load */
-const HELP_HEIGHTS = { pt: [792, 272, 1206, 648, 438, 510, 456, 1262], en: [792, 272, 1206, 648, 438, 510, 456, 1262] };
+const HELP_HEIGHTS = { pt: [800, 500, 1206, 702, 446, 532, 460, 1266], en: [800, 500, 1206, 702, 446, 532, 460, 1266] };
 function helpPanel() {
   openPanel(t('helpTitle'), el('ol', { className: 'help' }, ...t('helpSteps').map((step, i) =>
     el('li', {}, el('h4', {}, el('b', { textContent: i + 1 }), step.title), paragraph(step.text),

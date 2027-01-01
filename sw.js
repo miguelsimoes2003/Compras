@@ -1,7 +1,7 @@
 /* Change this number on EVERY release: it is what makes phones pick up the new version. */
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const CACHE = 'compras-' + VERSION;
-const FILES = ['./', 'index.html', 'css/style.css', 'js/i18n.js', 'js/app.js', 'manifest.webmanifest'];
+const FILES = ['./', 'index.html', 'css/style.css', 'js/i18n.js', 'js/products.js', 'js/app.js', 'manifest.webmanifest'];
 /* The app still works offline if any of these is missing */
 const HELP_PICTURES = ['1-create', '2-add', '3-tick', '4-price', '5-total', '6-edit', '7-new-trip', '8-menu'];
 const EXTRA = ['icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
